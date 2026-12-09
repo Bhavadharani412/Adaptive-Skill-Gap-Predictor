@@ -86,12 +86,18 @@ export interface RecommendationItem {
   duration_hours: number;
   difficulty_level: string;
   policy_used: string;
+  policy_version?: string;
+  latency_ms?: number;
+  expected_reward?: number | null;
+  exploration_bonus?: number | null;
   rationale: string;
 }
 
 export interface RecommendationResponse {
   employee_id: string;
   policy: string;
+  policy_version?: string | null;
+  latency_ms?: number | null;
   current_readiness: number;
   recommended_module?: RecommendationItem | null;
   alternative_modules: RecommendationItem[];
@@ -104,12 +110,18 @@ export interface SimulationStepLog {
   passed: boolean;
   score: number;
   readiness_after_step: number;
+  learning_hours?: number;
+  reward?: number;
+  critical_gap_reduced?: boolean;
+  latency_ms?: number;
+  policy_version?: string;
   rationale: string;
 }
 
 export interface SimulationEpisodeResponse {
   employee_id: string;
   policy: string;
+  policy_version?: string;
   initial_readiness: number;
   final_readiness: number;
   target_readiness: number;
@@ -117,6 +129,10 @@ export interface SimulationEpisodeResponse {
   reached_target: boolean;
   censored: boolean;
   total_learning_hours: number;
+  cumulative_reward?: number;
+  critical_gaps_reduced?: number;
+  learning_completion_rate?: number;
+  mean_recommendation_latency_ms?: number;
   history: SimulationStepLog[];
 }
 

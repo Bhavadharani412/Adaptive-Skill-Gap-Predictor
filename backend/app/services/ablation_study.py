@@ -70,6 +70,8 @@ class AblationStudyService:
             ("Variant 3: Relevance + Prereq", 1.0, 0.0, 0.25, RecommendationPolicy.ADAPTIVE),
             ("Variant 4: Full Adaptive", 1.0, 0.35, 0.25, RecommendationPolicy.ADAPTIVE),
             ("Variant 5: Random Baseline", 0.0, 0.0, 0.0, RecommendationPolicy.RANDOM),
+            ("Variant 6: Contextual Bandit (LinUCB)", 1.0, 0.0, 0.0, RecommendationPolicy.CONTEXTUAL_BANDIT),
+            ("Variant 7: Contextual Bandit (Thompson)", 1.0, 0.0, 0.0, RecommendationPolicy.THOMPSON_SAMPLING),
         ]
 
         variant_results = {}
@@ -180,15 +182,16 @@ class AblationStudyService:
         plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
 
         # 1. Policy Ablation Bar Plot
-        fig, ax1 = plt.subplots(figsize=(10, 5), dpi=300)
+        fig, ax1 = plt.subplots(figsize=(12, 5.5), dpi=300)
         labels = [k.replace("Variant ", "V").replace(": ", "\n") for k in ablation_results.keys()]
         means = [v["mean_steps"] for v in ablation_results.values()]
         stds = [v["std_steps"] for v in ablation_results.values()]
-        colors = ["#4A90E2", "#50E3C2", "#F5A623", "#7ED321", "#9013FE"]
+        palette = ["#4A90E2", "#50E3C2", "#F5A623", "#7ED321", "#9013FE", "#10B981", "#059669"]
+        colors = [palette[i % len(palette)] for i in range(len(labels))]
 
         bars = ax1.bar(labels, means, yerr=stds, capsize=5, color=colors, alpha=0.85, edgecolor="#333333")
         ax1.set_ylabel("Mean Steps to Target Readiness (80%)", fontsize=11, fontweight="bold")
-        ax1.set_title("Ablation Study: Mean Steps Across 5 Policy Variants", fontsize=13, fontweight="bold", pad=12)
+        ax1.set_title("Ablation Study: Mean Steps Across Policy Variants", fontsize=13, fontweight="bold", pad=12)
         ax1.set_ylim(0, max(means) + max(stds) + 2)
 
         for bar in bars:

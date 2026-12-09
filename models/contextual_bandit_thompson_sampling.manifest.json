@@ -1,0 +1,36 @@
+{
+  "policy_version": "cb-thompson_sampling-v1.0.0+rev2292.0d4632ad",
+  "semantic_version": "1.0.0",
+  "algorithm": "thompson_sampling",
+  "context_dimension": 16,
+  "total_updates": 2292,
+  "cumulative_reward": 7.775949,
+  "noise_std_estimate": 0.000859,
+  "tracked_employees_count": 350,
+  "logged_interactions_count": 2292,
+  "latency_ms": {
+    "mean": 0.5401,
+    "p95": 0.7098,
+    "max": 1.7744
+  },
+  "feature_weights": {
+    "bias": -0.000475,
+    "scaled_readiness_gain": 0.000141,
+    "potential_efficiency_rate": 0.008153,
+    "cluster_coverage": -0.000184,
+    "skill_complexity": -0.000863,
+    "is_in_progress": 0.000238,
+    "prior_assessment_score": 0.000491,
+    "historical_learning_speed": 0.001135,
+    "prerequisite_fulfillment": -0.000475,
+    "graph_emp_skill_similarity": 0.000239,
+    "graph_occ_gap_alignment": -6.4e-05,
+    "gain_x_cluster_coverage": 0.001011,
+    "gain_x_prior_score": 0.000955,
+    "gain_x_simplicity": 3e-05,
+    "cognitive_overload_gap": -0.001481,
+    "threshold_completion_indicator": 0.000103
+  },
+  "created_at": "2026-12-09T10:57:40.791924+00:00",
+  "updated_at": "2026-12-09T10:57:45.052208+00:00"
+}

@@ -35,3 +35,28 @@ def test_knowledge_graph_queries():
 
     elements = kg.to_cytoscape_elements(max_skills=20)
     assert len(elements) > 0
+
+
+def test_knowledge_graph_spectral_embeddings():
+    kg = OccupationSkillKnowledgeGraph()
+    kg.build_from_directory(settings.DATA_SYNTHETIC_DIR)
+
+    occ_emb = kg.get_node_embedding("OCC-001")
+    skl_emb = kg.get_node_embedding("SKL-001")
+    assert occ_emb.shape == (8,)
+    assert skl_emb.shape == (8,)
+    assert abs(float((occ_emb ** 2).sum()) - 1.0) < 1e-5
+
+    reqs = list(kg.get_required_skills("OCC-001").keys())
+    emp_emb = kg.get_employee_embedding(
+        [{"skill_id": s, "state": "mastered", "assessment_score": 0.9} for s in reqs[:4]],
+        occupation_id="OCC-001"
+    )
+    assert emp_emb.shape == (8,)
+    assert abs(float((emp_emb ** 2).sum()) - 1.0) < 1e-5
+
+    # Rebuilding produces identical deterministic embeddings
+    kg2 = OccupationSkillKnowledgeGraph()
+    kg2.build_from_directory(settings.DATA_SYNTHETIC_DIR)
+    assert (abs(kg2.get_node_embedding("OCC-001") - occ_emb) < 1e-9).all()
+

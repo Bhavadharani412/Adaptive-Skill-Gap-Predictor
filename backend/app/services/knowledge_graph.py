@@ -30,6 +30,8 @@ class OccupationSkillKnowledgeGraph:
         self.skill_to_cluster: Dict[str, int] = {}
         self.is_generic_map: Dict[str, bool] = {}
         self.occ_required_skills: Dict[str, Dict[str, float]] = {}
+        self.embedding_dim: int = 8
+        self.node_embeddings: Dict[str, np.ndarray] = {}
 
     def build_from_directory(self, data_dir: Path) -> Dict[str, Any]:
         """Loads data from CSVs in data_dir and constructs the heterogeneous graph."""
@@ -63,6 +65,7 @@ class OccupationSkillKnowledgeGraph:
         self.skill_to_cluster.clear()
         self.is_generic_map.clear()
         self.occ_required_skills.clear()
+        self.node_embeddings.clear()
 
         # 1. Add Skill Nodes
         for _, row in skill_df.iterrows():
@@ -153,6 +156,9 @@ class OccupationSkillKnowledgeGraph:
         if skill_rel_df is None or len(skill_rel_df) == 0:
             self._add_cluster_cooccurrence_edges()
 
+        # 5. Compute deterministic spectral graph embeddings for contextual representation
+        self.compute_embeddings(self.embedding_dim)
+
         metrics = self.compute_metrics()
         logger.info(
             "Knowledge graph built: %d nodes (%d occs, %d skills), %d edges",
@@ -187,6 +193,106 @@ class OccupationSkillKnowledgeGraph:
     def is_generic_skill(self, skill_id: str) -> bool:
         """Returns whether a skill is generic/cross-cutting."""
         return self.is_generic_map.get(skill_id, False)
+
+    def get_skill_complexity(self, skill_id: str) -> float:
+        """Returns the normalized complexity [0, 1] of a skill node."""
+        if skill_id in self.graph:
+            return float(self.graph.nodes[skill_id].get("complexity", 0.5))
+        return 0.5
+
+    def compute_embeddings(self, embedding_dim: int = 8) -> Dict[str, np.ndarray]:
+        """
+        Computes deterministic spectral embeddings over the weighted heterogeneous
+        occupation-skill adjacency matrix using sign-canonicalized truncated SVD.
+        """
+        self.embedding_dim = embedding_dim
+        self.node_embeddings.clear()
+        nodes = sorted(self.graph.nodes())
+        n = len(nodes)
+        if n == 0:
+            return self.node_embeddings
+
+        node_idx = {node_id: idx for idx, node_id in enumerate(nodes)}
+        adj = np.zeros((n, n), dtype=np.float64)
+        for u, v, edge_data in self.graph.edges(data=True):
+            adj[node_idx[u], node_idx[v]] = float(edge_data.get("weight", 0.5))
+
+        u_mat, s_vals, _ = np.linalg.svd(adj, full_matrices=False)
+        k = min(embedding_dim, u_mat.shape[1])
+
+        # Enforce deterministic sign convention on singular vectors
+        u_k = u_mat[:, :k].copy()
+        for col in range(k):
+            max_abs_idx = int(np.argmax(np.abs(u_k[:, col])))
+            if u_k[max_abs_idx, col] < 0:
+                u_k[:, col] *= -1.0
+
+        raw_emb = u_k * np.sqrt(np.maximum(s_vals[:k], 0.0))
+        if k < embedding_dim:
+            raw_emb = np.pad(raw_emb, ((0, 0), (0, embedding_dim - k)), mode="constant")
+
+        norms = np.linalg.norm(raw_emb, axis=1, keepdims=True)
+        normed_emb = np.where(norms > 1e-8, raw_emb / np.maximum(norms, 1e-8), 0.0)
+
+        for idx, node_id in enumerate(nodes):
+            self.node_embeddings[node_id] = normed_emb[idx]
+
+        return self.node_embeddings
+
+    def get_node_embedding(self, node_id: str) -> np.ndarray:
+        """Returns the spectral embedding vector for an occupation or skill node."""
+        if not self.node_embeddings and self.graph.number_of_nodes() > 0:
+            self.compute_embeddings(self.embedding_dim)
+        vec = self.node_embeddings.get(node_id)
+        if vec is None:
+            return np.zeros(self.embedding_dim, dtype=np.float64)
+        return vec
+
+    def get_employee_embedding(
+        self,
+        skill_records: List[Dict[str, Any]],
+        occupation_id: Optional[str] = None
+    ) -> np.ndarray:
+        """
+        Pools spectral skill embeddings across an employee's mastered and in-progress
+        competencies (weighted by assessment score and occupational relevance) to produce
+        an employee skill-graph representation vector.
+        """
+        if not self.node_embeddings and self.graph.number_of_nodes() > 0:
+            self.compute_embeddings(self.embedding_dim)
+
+        req_weights = self.get_required_skills(occupation_id) if occupation_id else {}
+        weighted_vecs = []
+        total_weight = 0.0
+
+        for rec in skill_records:
+            s_id = str(rec.get("skill_id", ""))
+            if s_id not in self.node_embeddings:
+                continue
+            state = str(rec.get("state", "not_assessed"))
+            score = rec.get("assessment_score")
+            score_val = float(score) if (score is not None and pd.notnull(score)) else None
+
+            if state == "mastered":
+                mastery_w = score_val if score_val is not None else 0.90
+            elif state == "in_progress":
+                mastery_w = 0.40 * (score_val if score_val is not None else 0.60)
+            else:
+                continue
+
+            rel_w = float(req_weights.get(s_id, 0.50))
+            w = mastery_w * rel_w
+            weighted_vecs.append(w * self.node_embeddings[s_id])
+            total_weight += w
+
+        if not weighted_vecs or total_weight <= 1e-8:
+            return np.zeros(self.embedding_dim, dtype=np.float64)
+
+        pooled = np.sum(weighted_vecs, axis=0) / total_weight
+        norm = float(np.linalg.norm(pooled))
+        if norm > 1e-8:
+            pooled = pooled / norm
+        return pooled
 
     def get_prerequisites(self, skill_id: str) -> List[str]:
         """Returns skills that are prerequisites for this skill."""

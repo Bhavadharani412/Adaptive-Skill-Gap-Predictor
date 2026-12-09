@@ -66,6 +66,7 @@ def simulate_single_episode(
     return SimulationEpisodeResponse(
         employee_id=res["employee_id"],
         policy=res["policy"],
+        policy_version=res.get("policy_version", ""),
         initial_readiness=res["initial_readiness"],
         final_readiness=res["final_readiness"],
         target_readiness=res["target_readiness"],
@@ -73,6 +74,10 @@ def simulate_single_episode(
         reached_target=res["reached_target"],
         censored=res["censored"],
         total_learning_hours=res["total_learning_hours"],
+        cumulative_reward=res.get("cumulative_reward", 0.0),
+        critical_gaps_reduced=res.get("critical_gaps_reduced", 0),
+        learning_completion_rate=res.get("learning_completion_rate", 0.0),
+        mean_recommendation_latency_ms=res.get("mean_recommendation_latency_ms", 0.0),
         history=res["history"]
     )
 

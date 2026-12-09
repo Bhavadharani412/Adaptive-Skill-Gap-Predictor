@@ -138,12 +138,18 @@ class RecommendationItem(BaseModel):
     duration_hours: int
     difficulty_level: str
     policy_used: str
+    policy_version: str = "heuristic-v1.0.0"
+    latency_ms: float = 0.0
+    expected_reward: Optional[float] = None
+    exploration_bonus: Optional[float] = None
     rationale: str
 
 
 class RecommendationResponse(BaseModel):
     employee_id: str
     policy: str
+    policy_version: Optional[str] = None
+    latency_ms: Optional[float] = None
     current_readiness: float
     recommended_module: Optional[RecommendationItem] = None
     alternative_modules: List[RecommendationItem] = []
@@ -158,12 +164,13 @@ class CompleteModuleRequest(BaseModel):
     module_id: str
     score: Optional[float] = None
     manual_passed: Optional[bool] = None
+    learning_hours: Optional[float] = None
 
 
 # --- Simulator ---
 class SimulationEpisodeRequest(BaseModel):
     employee_id: str
-    policy: str = "adaptive"  # random, static, adaptive
+    policy: str = "contextual_bandit"  # random, static, adaptive, contextual_bandit, linucb, thompson_sampling
     target_readiness: float = 0.80
     max_budget: int = 50
     seed: int = 42
@@ -176,12 +183,18 @@ class SimulationStepLog(BaseModel):
     passed: bool
     score: float
     readiness_after_step: float
+    learning_hours: float = 0.0
+    reward: float = 0.0
+    critical_gap_reduced: bool = False
+    latency_ms: float = 0.0
+    policy_version: str = ""
     rationale: str
 
 
 class SimulationEpisodeResponse(BaseModel):
     employee_id: str
     policy: str
+    policy_version: str = ""
     initial_readiness: float
     final_readiness: float
     target_readiness: float
@@ -189,6 +202,10 @@ class SimulationEpisodeResponse(BaseModel):
     reached_target: bool
     censored: bool
     total_learning_hours: float
+    cumulative_reward: float = 0.0
+    critical_gaps_reduced: int = 0
+    learning_completion_rate: float = 0.0
+    mean_recommendation_latency_ms: float = 0.0
     history: List[SimulationStepLog]
 
 

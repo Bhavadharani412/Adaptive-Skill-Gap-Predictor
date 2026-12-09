@@ -30,7 +30,8 @@ graph TD
     subgraph Recommendation & Simulation Engine
         PolicyA["Policy A: Random Baseline"]
         PolicyB["Policy B: Static Relevance Baseline"]
-        PolicyC["Policy C: Graph Adaptive Recommendation"]
+        PolicyC["Policy C: Heuristic Graph Adaptive"]
+        PolicyD["Policy D: Contextual Bandit (LinUCB / Thompson Sampling)"]
         Evaluator["Cohort Simulator & Wilcoxon Tests"]
     end
 
@@ -47,9 +48,9 @@ graph TD
     GapAnalyzer --> FeatureExtractor
     FeatureExtractor --> Classifier
     FeatureExtractor --> DetRule
-    KG --> PolicyC
-    GapAnalyzer --> PolicyA & PolicyB & PolicyC
-    PolicyA & PolicyB & PolicyC --> Evaluator
+    KG --> PolicyC & PolicyD
+    GapAnalyzer --> PolicyA & PolicyB & PolicyC & PolicyD
+    PolicyA & PolicyB & PolicyC & PolicyD --> Evaluator
     SQLite --> FastAPI
     Evaluator --> FastAPI
     Classifier --> FastAPI
@@ -93,9 +94,15 @@ For each missing skill $s \in G_e$, the 4-dimensional feature vector $\mathbf{x}
 
 - **Policy A (Random):** $s^* \sim \text{Uniform}(G_e)$.
 - **Policy B (Static Relevance):** $s^* = \arg\max_{s \in G_e} w_{r,s}$ based on fixed initial ranking.
-- **Policy C (Adaptive Graph-Informed):**
+- **Policy C (Adaptive Graph-Informed Heuristic):**
   $$s^* = \arg\max_{s \in G_e} \left[ \alpha \cdot w_{r,s} + \beta \cdot \text{ClusterBonus}(s, P_e) + \gamma \cdot \text{PrereqBonus}(s, P_e) \right]$$
   Default parameters: $\alpha = 1.0, \beta = 0.35, \gamma = 0.25$.
+- **Policy D (Contextual Bandit — LinUCB & Linear Thompson Sampling):**
+  Formulates skill module recommendation over contextual representation $\mathbf{x}_{e,a} \in \mathbb{R}^{16}$ (spectral Knowledge Graph embeddings $\mathbf{z}_e, \mathbf{z}_r, \mathbf{z}_a$, existing competencies and `in_progress` scores, online historical learning speed $v_e$, prerequisite fulfillment, module duration, and complexity) to maximize efficiency reward:
+  $$R(a) = \frac{\Delta \text{Readiness}(a)}{\text{LearningHours}(a) + \epsilon}$$
+  - **LinUCB:** $a^* = \arg\max_{a \in G_e} \left[ \hat{\boldsymbol{\theta}}^\top \mathbf{x}_{e,a} + \alpha_{\text{ucb}} \hat{\sigma}_R \sqrt{\mathbf{x}_{e,a}^\top \mathbf{A}^{-1} \mathbf{x}_{e,a}} \right]$
+  - **Thompson Sampling:** $\tilde{\boldsymbol{\theta}} \sim \mathcal{N}(\hat{\boldsymbol{\theta}}, v^2 \hat{\sigma}_R^2 \mathbf{A}^{-1}), \quad a^* = \arg\max_{a \in G_e} \tilde{\boldsymbol{\theta}}^\top \mathbf{x}_{e,a}$
+  Updated online via rank-1 Sherman-Morrison covariance updates with deterministic SHA-256 policy versioning.
 
 ---
 
