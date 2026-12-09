@@ -22,7 +22,7 @@ By modeling occupational domains as heterogeneous knowledge graphs, extracting m
 - **Paper Baseline Reproduction:** Exact reproduction of the reference paper (40 occupations, 220 skills across 8 latent clusters, 12% generic competencies, 600 simulated employees).
 - **Circularity Discovery & Disclosure:** Experimental analysis showing that baseline critical-gap models achieve high metrics primarily by approximating an arbitrary relevance-weight threshold rule.
 - **Scientifically Defensible Evaluation:** Employee-grouped cross-validation (`GroupKFold`) and an outcome-derived target based on downstream role readiness impact.
-- **Adaptive Recommendation Engine:** Implements Policies A (Random), B (Static Relevance), and C (Adaptive Engine with cluster-transfer momentum and prerequisite constraints).
+- **Adaptive & Contextual Bandit Recommendation Engine:** Implements Policies A (Random), B (Static Relevance), C (Heuristic Adaptive Graph), and **Policy D (Contextual Bandit via LinUCB & Linear Thompson Sampling)** optimizing readiness efficiency per learning hour with online feedback updates and policy versioning.
 - **Interactive Full-Stack Web App:** Modern, responsive React + TypeScript interface backed by FastAPI and SQLite.
 
 ---
@@ -119,12 +119,14 @@ pytest backend/tests/ -v
 | **Phase 6: Paper Reproduction** | Top-1/3 Relevance (Circular) | 0.8800 | 0.9854 | 0.8980 |
 | **Phase 7: Defensible Evaluation** | Downstream Readiness Impact | **0.8941** (95% CI: [0.890, 0.898]) | **0.9893** | 0.6118 |
 
-### Policy Performance to 80% Readiness Target (Matched-Seed Protocol)
-| Policy | Mean Steps | Std Dev | Success Rate | Mean Learning Hours | Statistical Significance |
-|---|---|---|---|---|---|
-| **Policy A (Random)** | 8.03 | 2.84 | 100% | 140.6 hrs | Baseline |
-| **Policy B (Static Relevance)** | 6.83 | 2.50 | 100% | 122.2 hrs | $p = 3.18 \times 10^{-10}$ vs Random (Cohen's $d = 0.74$) |
-| **Policy C (Adaptive Graph)** | **6.83** | **2.50** | **100%** | **122.2 hrs** | **$p = 1.55 \times 10^{-10}$ vs Random; Matches Static with full pedagogical scaffolding** |
+### Policy Performance to 80% Readiness Target (Matched-Seed Protocol, $n = 100$)
+| Policy | Mean Steps | Std Dev | Completion Rate | Mean Learning Hours | Cumulative Reward | Mean Latency | Statistical Significance vs Static (Policy B) |
+|---|---|---|---|---|---|---|---|
+| **Policy A (Random)** | 8.29 | 3.02 | 84.2% | 136.9 hrs | 0.02233 | 0.09 ms | Baseline |
+| **Policy B (Static Relevance)** | 6.93 | 2.64 | 88.0% | 118.8 hrs | 0.02145 | 0.06 ms | Reference Static Baseline ($p = 3.68 \times 10^{-13}$ vs Random) |
+| **Policy C (Adaptive Graph)** | 6.87 | 2.54 | 88.6% | 117.6 hrs | 0.02147 | 0.09 ms | $p = 0.0956$ (Not Significant vs Static) |
+| **Policy D (Contextual Bandit - LinUCB)** | **6.62** | **2.38** | **94.4%** | **105.4 hrs** | **0.02249** | **0.46 ms** | **$p = 9.70 \times 10^{-4}$ steps ($d = 0.34$); $p = 3.32 \times 10^{-13}$ hours (-13.4 hrs, $d = 0.78$)** |
+| **Policy D (Contextual Bandit - Thompson Sampling)** | **6.68** | **2.38** | **94.2%** | **106.1 hrs** | **0.02264** | **0.62 ms** | **$p = 6.69 \times 10^{-3}$ steps ($d = 0.26$); $p = 1.08 \times 10^{-11}$ hours (-12.6 hrs, $d = 0.71$)** |
 
 ---
 
