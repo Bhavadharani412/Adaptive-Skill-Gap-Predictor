@@ -9,7 +9,7 @@ interface RecommendationsProps {
 export const Recommendations: React.FC<RecommendationsProps> = ({ initialEmployeeId }) => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmpId, setSelectedEmpId] = useState<string>(initialEmployeeId || 'EMP-0001');
-  const [policy, setPolicy] = useState<string>('adaptive');
+  const [policy, setPolicy] = useState<string>('contextual_bandit');
   const [recData, setRecData] = useState<RecommendationResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -130,7 +130,9 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ initialEmploye
             value={policy}
             onChange={(e) => setPolicy(e.target.value)}
           >
-            <option value="adaptive">Policy C: Adaptive Graph Engine (Recommended)</option>
+            <option value="contextual_bandit">Policy D: Contextual Bandit (LinUCB - Recommended)</option>
+            <option value="thompson_sampling">Policy D: Contextual Bandit (Thompson Sampling)</option>
+            <option value="adaptive">Policy C: Adaptive Graph Engine</option>
             <option value="static">Policy B: Static Relevance Ranking</option>
             <option value="random">Policy A: Random Baseline</option>
           </select>
@@ -182,10 +184,12 @@ export const Recommendations: React.FC<RecommendationsProps> = ({ initialEmploye
               <p style={{ fontSize: '0.875rem', color: 'var(--text-primary)', lineHeight: 1.6 }}>
                 {top.rationale}
               </p>
-              <div style={{ display: 'flex', gap: '1.5rem', marginTop: '0.75rem', fontSize: '0.775rem', color: 'var(--text-secondary)' }}>
+              <div style={{ display: 'flex', gap: '1.5rem', marginTop: '0.75rem', fontSize: '0.775rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                 <span>Relevance Weight (w_r,s): <strong>{top.relevance_weight.toFixed(2)}</strong></span>
                 <span>Cluster Transfer Momentum: <strong>{(top.cluster_transfer_bonus * 100).toFixed(0)}%</strong></span>
                 <span>Prerequisites: <strong style={{ color: top.prerequisite_fulfilled ? 'var(--color-success)' : 'var(--color-danger)' }}>{top.prerequisite_fulfilled ? 'Fulfilled' : 'Pending'}</strong></span>
+                {top.policy_version && <span>Policy Version: <strong>{top.policy_version}</strong></span>}
+                {top.latency_ms !== undefined && <span>Latency: <strong>{top.latency_ms.toFixed(2)} ms</strong></span>}
               </div>
             </div>
 

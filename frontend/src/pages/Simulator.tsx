@@ -5,7 +5,7 @@ import { Employee, SimulationEpisodeResponse } from '../types';
 export const Simulator: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [selectedEmpId, setSelectedEmpId] = useState<string>('EMP-0001');
-  const [policy, setPolicy] = useState<string>('adaptive');
+  const [policy, setPolicy] = useState<string>('contextual_bandit');
   const [targetReadiness, setTargetReadiness] = useState<number>(0.80);
   const [budget, setBudget] = useState<number>(50);
 
@@ -55,7 +55,7 @@ export const Simulator: React.FC = () => {
         <div>
           <h1 className="page-title">Training Policy Simulator</h1>
           <p className="page-subtitle">
-            Simulate training episodes and run matched cohort experiments contrasting Policy A (Random), Policy B (Static), and Policy C (Adaptive).
+            Simulate training episodes and run matched cohort experiments contrasting Policies A (Random), B (Static), C (Adaptive Graph), and D (Contextual Bandit).
           </p>
         </div>
       </div>
@@ -83,6 +83,8 @@ export const Simulator: React.FC = () => {
             <div>
               <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-muted)' }}>RECOMMENDATION POLICY</label>
               <select className="select" value={policy} onChange={e => setPolicy(e.target.value)}>
+                <option value="contextual_bandit">Policy D: Contextual Bandit (LinUCB)</option>
+                <option value="thompson_sampling">Policy D: Contextual Bandit (Thompson Sampling)</option>
                 <option value="adaptive">Policy C: Adaptive Graph Engine</option>
                 <option value="static">Policy B: Static Relevance Baseline</option>
                 <option value="random">Policy A: Random Baseline</option>
@@ -182,6 +184,15 @@ export const Simulator: React.FC = () => {
                   <div>Median: <strong>{pStats.steps_median}</strong> • Std: <strong>{pStats.steps_std}</strong></div>
                   <div>Mean Learning: <strong>{pStats.mean_learning_hours} hrs</strong></div>
                   <div>Final Readiness: <strong>{(pStats.mean_final_readiness * 100).toFixed(1)}%</strong></div>
+                  {pStats.learning_completion_rate !== undefined && (
+                    <div>Completion Rate: <strong>{(pStats.learning_completion_rate * 100).toFixed(1)}%</strong></div>
+                  )}
+                  {pStats.mean_cumulative_reward !== undefined && (
+                    <div>Mean Reward: <strong>{pStats.mean_cumulative_reward}</strong></div>
+                  )}
+                  {pStats.mean_recommendation_latency_ms !== undefined && (
+                    <div>Latency: <strong>{pStats.mean_recommendation_latency_ms} ms</strong></div>
+                  )}
                 </div>
               </div>
             ))}

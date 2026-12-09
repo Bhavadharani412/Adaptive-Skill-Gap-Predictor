@@ -1,6 +1,7 @@
 import logging
 from pathlib import Path
 import pandas as pd
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
@@ -13,11 +14,32 @@ from backend.app.database.models import (
 logger = logging.getLogger(__name__)
 
 
+def _ensure_recommendation_log_columns():
+    """Ensures backward-compatible column additions on existing SQLite databases."""
+    required_columns = {
+        "policy_version": "VARCHAR(120) DEFAULT 'v1.0.0'",
+        "latency_ms": "FLOAT",
+        "reward": "FLOAT",
+        "delta_readiness": "FLOAT",
+        "learning_hours": "FLOAT",
+        "context_json": "TEXT",
+    }
+    with engine.begin() as conn:
+        rows = conn.execute(text("PRAGMA table_info(recommendation_logs)")).fetchall()
+        existing = {str(r[1]) for r in rows}
+        for col_name, col_type in required_columns.items():
+            if existing and col_name not in existing:
+                conn.execute(
+                    text(f"ALTER TABLE recommendation_logs ADD COLUMN {col_name} {col_type}")
+                )
+
+
 def init_and_seed_database(force_reseed: bool = False):
     """
     Initializes tables and seeds the SQLite database from synthetic or processed data.
     """
     Base.metadata.create_all(bind=engine)
+    _ensure_recommendation_log_columns()
     db = SessionLocal()
 
     try:

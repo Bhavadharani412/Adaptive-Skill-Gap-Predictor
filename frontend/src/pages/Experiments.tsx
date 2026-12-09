@@ -172,23 +172,37 @@ export const Experiments: React.FC = () => {
                       <th>Mean Steps</th>
                       <th>Median Steps</th>
                       <th>Std Dev</th>
-                      <th>Success Rate</th>
+                      <th>Completion Rate</th>
                       <th>Mean Learning Hours</th>
+                      <th>Cumulative Reward</th>
+                      <th>Latency (ms)</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.entries(policyData.policies || {}).map(([pName, p]: [string, any]) => (
-                      <tr key={pName} style={{ background: pName === 'adaptive' ? 'rgba(99, 102, 241, 0.1)' : undefined }}>
-                        <td style={{ fontWeight: 700, textTransform: 'capitalize', color: pName === 'adaptive' ? '#a5b4fc' : undefined }}>
-                          Policy {pName === 'random' ? 'A (Random)' : pName === 'static' ? 'B (Static Relevance)' : 'C (Adaptive Graph)'}
-                        </td>
-                        <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{p.steps_mean}</td>
-                        <td style={{ fontFamily: 'var(--font-mono)' }}>{p.steps_median}</td>
-                        <td style={{ fontFamily: 'var(--font-mono)' }}>{p.steps_std}</td>
-                        <td style={{ fontFamily: 'var(--font-mono)' }}>{(p.success_rate * 100).toFixed(1)}%</td>
-                        <td style={{ fontFamily: 'var(--font-mono)' }}>{p.mean_learning_hours} hrs</td>
-                      </tr>
-                    ))}
+                    {Object.entries(policyData.policies || {}).map(([pName, p]: [string, any]) => {
+                      const isBandit = pName === 'contextual_bandit' || pName === 'linucb' || pName === 'thompson_sampling';
+                      const labelMap: Record<string, string> = {
+                        random: 'Policy A (Random Baseline)',
+                        static: 'Policy B (Static Relevance)',
+                        adaptive: 'Policy C (Adaptive Graph)',
+                        contextual_bandit: 'Policy D (Contextual Bandit - LinUCB)',
+                        thompson_sampling: 'Policy D (Contextual Bandit - Thompson Sampling)'
+                      };
+                      return (
+                        <tr key={pName} style={{ background: isBandit ? 'rgba(16, 185, 129, 0.12)' : pName === 'adaptive' ? 'rgba(99, 102, 241, 0.08)' : undefined }}>
+                          <td style={{ fontWeight: 700, color: isBandit ? '#6ee7b7' : pName === 'adaptive' ? '#a5b4fc' : undefined }}>
+                            {labelMap[pName] || pName}
+                          </td>
+                          <td style={{ fontFamily: 'var(--font-mono)', fontWeight: 700 }}>{p.steps_mean}</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{p.steps_median}</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{p.steps_std}</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{((p.learning_completion_rate ?? p.success_rate) * 100).toFixed(1)}%</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{p.mean_learning_hours} hrs</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{p.mean_cumulative_reward ?? '-'}</td>
+                          <td style={{ fontFamily: 'var(--font-mono)' }}>{p.mean_recommendation_latency_ms !== undefined ? `${p.mean_recommendation_latency_ms} ms` : '-'}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
 
