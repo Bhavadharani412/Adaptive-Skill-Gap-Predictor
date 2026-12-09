@@ -1,0 +1,36 @@
+{
+  "policy_version": "cb-linucb-v1.0.0+rev2269.3d641800",
+  "semantic_version": "1.0.0",
+  "algorithm": "linucb",
+  "context_dimension": 16,
+  "total_updates": 2269,
+  "cumulative_reward": 7.727684,
+  "noise_std_estimate": 0.000849,
+  "tracked_employees_count": 350,
+  "logged_interactions_count": 2269,
+  "latency_ms": {
+    "mean": 0.3857,
+    "p95": 0.5529,
+    "max": 1.5389
+  },
+  "feature_weights": {
+    "bias": -0.000521,
+    "scaled_readiness_gain": 0.000207,
+    "potential_efficiency_rate": 0.008131,
+    "cluster_coverage": -0.000179,
+    "skill_complexity": -0.000944,
+    "is_in_progress": 0.000192,
+    "prior_assessment_score": 0.000581,
+    "historical_learning_speed": 0.001185,
+    "prerequisite_fulfillment": -0.000521,
+    "graph_emp_skill_similarity": 0.000262,
+    "graph_occ_gap_alignment": -4.6e-05,
+    "gain_x_cluster_coverage": 0.001072,
+    "gain_x_prior_score": 0.000997,
+    "gain_x_simplicity": -3.7e-05,
+    "cognitive_overload_gap": -0.001319,
+    "threshold_completion_indicator": 0.000113
+  },
+  "created_at": "2026-12-09T10:57:39.067139+00:00",
+  "updated_at": "2026-12-09T10:57:45.043937+00:00"
+}

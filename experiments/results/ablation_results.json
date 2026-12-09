@@ -1,93 +1,107 @@
 {
   "policy_ablations": {
     "Variant 1: Relevance-Only": {
-      "mean_steps": 6.55,
-      "std_steps": 2.49,
-      "median_steps": 6.5,
-      "mean_hours": 118.1,
+      "mean_steps": 6.77,
+      "std_steps": 2.81,
+      "median_steps": 7.0,
+      "mean_hours": 116.3,
       "success_rate": 1.0
     },
     "Variant 2: Relevance + Cluster": {
-      "mean_steps": 6.55,
-      "std_steps": 2.49,
+      "mean_steps": 6.67,
+      "std_steps": 2.69,
       "median_steps": 6.5,
-      "mean_hours": 118.3,
+      "mean_hours": 114.5,
       "success_rate": 1.0
     },
     "Variant 3: Relevance + Prereq": {
-      "mean_steps": 6.55,
-      "std_steps": 2.49,
-      "median_steps": 6.5,
-      "mean_hours": 118.1,
+      "mean_steps": 6.77,
+      "std_steps": 2.81,
+      "median_steps": 7.0,
+      "mean_hours": 116.3,
       "success_rate": 1.0
     },
     "Variant 4: Full Adaptive": {
-      "mean_steps": 6.55,
-      "std_steps": 2.49,
+      "mean_steps": 6.67,
+      "std_steps": 2.69,
       "median_steps": 6.5,
-      "mean_hours": 118.3,
+      "mean_hours": 114.5,
       "success_rate": 1.0
     },
     "Variant 5: Random Baseline": {
-      "mean_steps": 8.03,
-      "std_steps": 3.16,
-      "median_steps": 7.5,
-      "mean_hours": 140.8,
+      "mean_steps": 8.1,
+      "std_steps": 3.13,
+      "median_steps": 8.0,
+      "mean_hours": 134.0,
+      "success_rate": 1.0
+    },
+    "Variant 6: Contextual Bandit (LinUCB)": {
+      "mean_steps": 6.52,
+      "std_steps": 2.6,
+      "median_steps": 6.0,
+      "mean_hours": 103.2,
+      "success_rate": 1.0
+    },
+    "Variant 7: Contextual Bandit (Thompson)": {
+      "mean_steps": 6.5,
+      "std_steps": 2.6,
+      "median_steps": 6.0,
+      "mean_hours": 103.0,
       "success_rate": 1.0
     }
   },
   "sensitivity_cluster_strength": [
     {
       "cluster_bonus_weight_beta": 0.0,
-      "mean_steps": 6.55,
-      "std_steps": 2.49
+      "mean_steps": 6.77,
+      "std_steps": 2.81
     },
     {
       "cluster_bonus_weight_beta": 0.15,
-      "mean_steps": 6.55,
-      "std_steps": 2.49
+      "mean_steps": 6.68,
+      "std_steps": 2.7
     },
     {
       "cluster_bonus_weight_beta": 0.35,
-      "mean_steps": 6.55,
-      "std_steps": 2.49
+      "mean_steps": 6.67,
+      "std_steps": 2.69
     },
     {
       "cluster_bonus_weight_beta": 0.6,
-      "mean_steps": 6.58,
-      "std_steps": 2.5
+      "mean_steps": 6.67,
+      "std_steps": 2.67
     },
     {
       "cluster_bonus_weight_beta": 0.85,
-      "mean_steps": 6.62,
-      "std_steps": 2.48
+      "mean_steps": 6.68,
+      "std_steps": 2.66
     }
   ],
   "sensitivity_readiness_target": [
     {
       "target_readiness": 0.7,
-      "mean_steps": 4.58,
-      "std_steps": 2.33
+      "mean_steps": 4.63,
+      "std_steps": 2.5
     },
     {
       "target_readiness": 0.75,
-      "mean_steps": 5.5,
-      "std_steps": 2.4
+      "mean_steps": 5.53,
+      "std_steps": 2.53
     },
     {
       "target_readiness": 0.8,
-      "mean_steps": 6.55,
-      "std_steps": 2.49
+      "mean_steps": 6.67,
+      "std_steps": 2.69
     },
     {
       "target_readiness": 0.85,
-      "mean_steps": 7.78,
-      "std_steps": 2.76
+      "mean_steps": 8.07,
+      "std_steps": 2.87
     },
     {
       "target_readiness": 0.9,
-      "mean_steps": 9.05,
-      "std_steps": 2.91
+      "mean_steps": 9.35,
+      "std_steps": 2.94
     }
   ]
 }

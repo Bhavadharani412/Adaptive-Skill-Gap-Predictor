@@ -139,7 +139,7 @@ class RecommendationEngine:
         tot_w = sum(req_map.values()) if req_map else 1.0
         rel_impact = float(gap_info["relevance_weight"]) / max(tot_w, 1e-8)
         cov = float(gap_info.get("cluster_coverage", 0.0))
-        if (rel_impact >= 0.055 and cov < 0.50) or float(gap_info["relevance_weight"]) >= 0.75:
+        if rel_impact >= 0.055 and cov < 0.50:
             return 1
         return 0
 
