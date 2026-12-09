@@ -48,6 +48,40 @@ def test_policies_recommend_modules(setup_services):
     assert exp_c.policy_used == "adaptive"
     assert exp_c.composite_score > 0
     assert len(exp_c.rationale) > 0
+    assert exp_c.latency_ms >= 0.0
+
+    # 4. Contextual Bandit (Policy D - LinUCB & Thompson Sampling)
+    mod_d, exp_d = engine.recommend_next(
+        "EMP-TEST", "OCC-001", current_skills, policy=RecommendationPolicy.CONTEXTUAL_BANDIT
+    )
+    assert mod_d is not None
+    assert exp_d.policy_used == "contextual_bandit"
+    assert exp_d.policy_version.startswith("cb-")
+    assert exp_d.latency_ms >= 0.0
+    assert exp_d.context_vector is not None
+
+    mod_ts, exp_ts = engine.recommend_next(
+        "EMP-TEST", "OCC-001", current_skills, policy=RecommendationPolicy.THOMPSON_SAMPLING
+    )
+    assert mod_ts is not None
+    assert exp_ts.policy_used == "thompson_sampling"
+
+    # Online feedback update increments version
+    prev_version = engine.bandit_policy.policy_version
+    fb = engine.record_feedback(
+        employee_id="EMP-TEST",
+        occupation_id="OCC-001",
+        target_skill_id=mod_d["target_skill_id"],
+        module_id=mod_d["module_id"],
+        skills_before=current_skills,
+        delta_readiness=0.06,
+        learning_hours=mod_d["duration_hours"],
+        passed=True,
+        assessment_score=0.92,
+        context_vector=exp_d.context_vector,
+    )
+    assert fb["reward"] > 0.0
+    assert fb["policy_version"] != prev_version
 
 
 def test_simulation_episode(setup_services):
