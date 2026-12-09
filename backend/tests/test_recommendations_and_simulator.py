@@ -103,3 +103,43 @@ def test_simulation_episode(setup_services):
     assert episode["steps_to_target"] >= 1
     assert len(episode["history"]) == episode["steps_to_target"]
     assert episode["final_readiness"] >= episode["initial_readiness"]
+    assert "cumulative_reward" in episode
+    assert "learning_completion_rate" in episode
+    assert "mean_recommendation_latency_ms" in episode
+
+
+def test_matched_cohort_bandit_outperforms_static_baseline():
+    kg = OccupationSkillKnowledgeGraph()
+    kg.build_from_directory(settings.DATA_SYNTHETIC_DIR)
+    modules_df = pd.read_csv(settings.DATA_SYNTHETIC_DIR / "training_modules.csv")
+    emp_df = pd.read_csv(settings.DATA_SYNTHETIC_DIR / "employees.csv")
+    emp_skills_df = pd.read_csv(settings.DATA_SYNTHETIC_DIR / "employee_skills.csv")
+
+    engine = RecommendationEngine(kg, modules_df=modules_df, autoload_bandit_artifact=True)
+    evaluator = PolicyEvaluator(kg, engine, target_readiness=0.80, max_budget=50)
+
+    summary = evaluator.evaluate_cohort(
+        employees_df=emp_df,
+        emp_skills_df=emp_skills_df,
+        sample_size=60,
+        random_seed=42,
+    )
+
+    policies = summary["policies"]
+    assert {"random", "static", "adaptive", "contextual_bandit", "thompson_sampling"} <= set(policies.keys())
+
+    cb_stats = policies["contextual_bandit"]
+    ts_stats = policies["thompson_sampling"]
+    static_stats = policies["static"]
+
+    # Contextual Bandit measurably outperforms Static Baseline & 6.83 benchmark
+    assert cb_stats["steps_mean"] < static_stats["steps_mean"]
+    assert cb_stats["steps_mean"] < 6.83
+    assert cb_stats["mean_learning_hours"] < static_stats["mean_learning_hours"]
+    assert cb_stats["learning_completion_rate"] > static_stats["learning_completion_rate"]
+    assert cb_stats["mean_step_reward"] > static_stats["mean_step_reward"]
+    assert cb_stats["mean_recommendation_latency_ms"] < 20.0
+
+    assert ts_stats["steps_mean"] < static_stats["steps_mean"]
+    assert ts_stats["mean_learning_hours"] < static_stats["mean_learning_hours"]
+

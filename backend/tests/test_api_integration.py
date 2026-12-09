@@ -85,3 +85,53 @@ def test_end_to_end_employee_workflow(client):
     # 5. Verify updated gaps reduced or profile reflects mastery
     gaps_after = client.get(f"/api/gaps/{emp_id}").json()
     assert gaps_after["current_readiness"] >= initial_readiness
+
+
+def test_contextual_bandit_api_diagnostics_logging_and_simulator(client):
+    # 1. Bandit diagnostics endpoint exposes version, weights, and latency
+    diag_before = client.get("/api/recommendations/bandit/diagnostics")
+    assert diag_before.status_code == 200
+    diag_data = diag_before.json()
+    assert diag_data["policy_version"].startswith("cb-")
+    assert "feature_weights" in diag_data
+    assert "latency_ms" in diag_data
+
+    emp_list = client.get("/api/employees?limit=2").json()
+    emp_id = emp_list[0]["employee_id"]
+
+    # 2. Request Policy D recommendations (LinUCB & Thompson Sampling)
+    for pol in ("contextual_bandit", "thompson_sampling"):
+        rec_res = client.get(f"/api/recommendations/{emp_id}?policy={pol}")
+        assert rec_res.status_code == 200
+        rec_json = rec_res.json()
+        assert rec_json["policy"] == pol
+        assert rec_json["policy_version"].startswith("cb-")
+        assert rec_json["latency_ms"] >= 0.0
+        if rec_json["recommended_module"] is not None:
+            assert rec_json["recommended_module"]["policy_version"].startswith("cb-")
+
+    # 3. Verify recommendation audit logs endpoint records version & latency
+    logs_res = client.get(f"/api/recommendations/logs/{emp_id}")
+    assert logs_res.status_code == 200
+    logs = logs_res.json()
+    assert len(logs) >= 1
+    assert logs[0]["policy_version"] is not None
+
+    # 4. Run single simulator episode with Policy D
+    sim_res = client.post(
+        "/api/simulator/run-episode",
+        json={
+            "employee_id": emp_id,
+            "policy": "contextual_bandit",
+            "target_readiness": 0.80,
+            "max_budget": 25,
+            "seed": 42,
+        },
+    )
+    assert sim_res.status_code == 200
+    sim_json = sim_res.json()
+    assert sim_json["policy"] == "contextual_bandit"
+    assert sim_json["policy_version"].startswith("cb-")
+    assert sim_json["cumulative_reward"] >= 0.0
+    assert 0.0 <= sim_json["learning_completion_rate"] <= 1.0
+
