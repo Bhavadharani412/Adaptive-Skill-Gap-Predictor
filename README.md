@@ -105,6 +105,9 @@ python scripts/evaluate_policies.py --cohort-size 100
 # 6. Run 5 policy ablations and render publication figures
 python scripts/run_ablations.py --sample-size 60
 
+# 6b. Graph embeddings (Node2Vec/TransE/GraphSAGE) + XGBoost/LightGBM/MLP benchmark
+python scripts/run_embedding_experiments.py   # see docs/embedding_pipeline.md
+
 # 7. Run full automated test suite
 pytest backend/tests/ -v
 ```
