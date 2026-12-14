@@ -21,19 +21,20 @@ By modeling occupational domains as heterogeneous knowledge graphs, extracting m
 - **Taxonomy Ingestion:** Ingests official ESCO (European Skills, Competences, Qualifications and Occupations) datasets with automatic validation and fallback.
 - **Paper Baseline Reproduction:** Exact reproduction of the reference paper (40 occupations, 220 skills across 8 latent clusters, 12% generic competencies, 600 simulated employees).
 - **Circularity Discovery & Disclosure:** Experimental analysis showing that baseline critical-gap models achieve high metrics primarily by approximating an arbitrary relevance-weight threshold rule.
-- **Scientifically Defensible Evaluation:** Employee-grouped cross-validation (`GroupKFold`) and an outcome-derived target based on downstream role readiness impact.
-- **Adaptive & Contextual Bandit Recommendation Engine:** Implements Policies A (Random), B (Static Relevance), C (Heuristic Adaptive Graph), and **Policy D (Contextual Bandit via LinUCB & Linear Thompson Sampling)** optimizing readiness efficiency per learning hour with online feedback updates and policy versioning.
-- **Interactive Full-Stack Web App:** Modern, responsive React + TypeScript interface backed by FastAPI and SQLite.
+- **Scientifically Defensible Evaluation:** Employee-grouped cross-validation (`GroupKFold`), cross-domain `LeaveOneGroupOut` evaluation, and transparent methodological auditing.
+- **Graph Embeddings & Feature Fusion:** Unsupervised PyTorch **Node2Vec, TransE, and GraphSAGE** encoders (`0.821` held-out link AUC) with versioned storage, 4-tier unseen-skill fallbacks, competency-gap vectors ($E_{\text{gap}} = E_{\text{target}} - E_{\text{employee}}$), and **XGBoost / LightGBM / MLP** benchmarks.
+- **Adaptive & Contextual Bandit Recommendation Engine:** Implements Policies A (Random), B (Static Relevance), C (Heuristic Adaptive Graph), and **Policy D (Contextual Bandit via LinUCB & Linear Thompson Sampling)** optimizing readiness efficiency per learning hour with Sherman-Morrison online feedback updates and SHA-256 policy versioning.
+- **Interactive Full-Stack Web App:** Modern, responsive 7-page React + TypeScript interface backed by FastAPI and SQLite with human-in-the-loop managerial overrides.
 
 ---
 
 ## 2. Technology Stack
 
-- **Backend:** Python 3.12, FastAPI, Uvicorn, SQLAlchemy, Pydantic V2
-- **Machine Learning & Graph:** scikit-learn (Random Forest, Logistic Regression), NetworkX, SciPy, pandas, NumPy
+- **Backend:** Python 3.12, FastAPI, Uvicorn, SQLAlchemy 2.0, Pydantic V2
+- **Machine Learning, Bandits & Graph Representation:** PyTorch (Node2Vec, TransE, GraphSAGE), LightGBM, XGBoost, scikit-learn (Random Forest, Logistic Regression, MLP), NetworkX, SciPy, pandas, NumPy
 - **Frontend:** React 18, Vite 5, TypeScript, Custom Vanilla CSS Design System
-- **Database:** SQLite (local development) with documented migration path to PostgreSQL
-- **Testing & Artifacts:** Pytest, Joblib, Matplotlib
+- **Database:** SQLite (`data/asgp.db` with automatic column migration) and documented PostgreSQL migration path
+- **Testing & Artifacts:** Pytest (25 automated tests), Joblib, NPZ + JSON Versioned Manifests, Matplotlib / Seaborn
 
 ---
 
@@ -102,13 +103,13 @@ python scripts/train_classifier.py
 # 5. Evaluate training policies on matched cohort (Wilcoxon signed-rank tests)
 python scripts/evaluate_policies.py --cohort-size 100
 
-# 6. Run 5 policy ablations and render publication figures
+# 6. Run 7 policy ablations and render publication figures
 python scripts/run_ablations.py --sample-size 60
 
 # 6b. Graph embeddings (Node2Vec/TransE/GraphSAGE) + XGBoost/LightGBM/MLP benchmark
 python scripts/run_embedding_experiments.py   # see docs/embedding_pipeline.md
 
-# 7. Run full automated test suite
+# 7. Run full automated test suite (25 tests across 7 modules)
 pytest backend/tests/ -v
 ```
 
@@ -131,14 +132,27 @@ pytest backend/tests/ -v
 | **Policy D (Contextual Bandit - LinUCB)** | **6.62** | **2.38** | **94.4%** | **105.4 hrs** | **0.02249** | **0.46 ms** | **$p = 9.70 \times 10^{-4}$ steps ($d = 0.34$); $p = 3.32 \times 10^{-13}$ hours (-13.4 hrs, $d = 0.78$)** |
 | **Policy D (Contextual Bandit - Thompson Sampling)** | **6.68** | **2.38** | **94.2%** | **106.1 hrs** | **0.02264** | **0.62 ms** | **$p = 6.69 \times 10^{-3}$ steps ($d = 0.26$); $p = 1.08 \times 10^{-11}$ hours (-12.6 hrs, $d = 0.71$)** |
 
+### Graph Embedding & Feature Fusion Benchmark (GraphSAGE `d=16`, Employee `GroupKFold`, $F_1$ / ROC-AUC)
+| Target Formulation | Feature Set | Logistic Reg | Random Forest | XGBoost | LightGBM | MLP |
+|---|---|---|---|---|---|---|
+| **Phase 7 Role Vulnerability** | `base4` (4 cols) | 0.7836 / 0.9532 | 0.8969 / 0.9903 | 0.9147 / 0.9938 | 0.9235 / 0.9949 | 0.8769 / 0.9809 |
+| | `fused` (64 cols) | 0.8277 / 0.9691 | 0.9149 / 0.9897 | 0.9751 / 0.9989 | **0.9802 / 0.9993** | 0.8865 / 0.9848 |
+| **Skill Transfer Difficulty** | `base4` (4 cols) | 0.6404 / 0.8022 | 0.6752 / 0.8401 | 0.6889 / 0.8553 | 0.6866 / 0.8544 | 0.6103 / 0.8100 |
+| | `fused` (64 cols) | 0.8327 / 0.9626 | 0.8496 / 0.9614 | **0.8675 / 0.9710** | 0.8662 / 0.9708 | 0.8430 / 0.9636 |
+*(See [`docs/embedding_pipeline.md`](docs/embedding_pipeline.md) for `LeaveOneGroupOut` cross-cluster generalization results and methodological caveats.)*
+
 ---
 
 ## 7. Project Documentation
 
-Comprehensive research and architectural artifacts are located in `docs/`:
-- [`docs/research_paper.md`](docs/research_paper.md): Complete draft academic paper formatted with abstract, related work, methodology, experiments, ablations, discussion, and ethical considerations.
-- [`docs/architecture.md`](docs/architecture.md): System architecture, Mermaid pipeline diagrams, and formulation specs.
-- [`docs/data_dictionary.md`](docs/data_dictionary.md): Detailed schema documentation for all relational tables, CSVs, and feature matrices.
-- [`docs/responsible_use_policy.md`](docs/responsible_use_policy.md): Ethical governance, explainability decomposition, and human override guidelines.
-- [`docs/reproducibility_checklist.md`](docs/reproducibility_checklist.md): Step-by-step verification checklist for all deterministic experiments.
-- [`docs/implementation_status.md`](docs/implementation_status.md): Phase-by-phase implementation progress and verification evidence.
+Comprehensive study, interview, architectural, and research guides are located in `docs/`:
+- [`docs/project_journey.md`](docs/project_journey.md): Complete chronological development story (Baseline → Audit → Issue #2 Contextual Bandits → Issue #3 Graph Embeddings) and engineering problem-solution ledger.
+- [`docs/interview_guide.md`](docs/interview_guide.md): Personal study guide with 30s / 1m / 3m pitches, execution sequence diagrams, concept walk-throughs, and code-grounded technical interview Q&A.
+- [`docs/architecture.md`](docs/architecture.md): Layered system architecture, Mermaid pipeline diagrams, mathematical formulations, and component-by-component technical reference cards.
+- [`docs/embedding_pipeline.md`](docs/embedding_pipeline.md): Unsupervised Node2Vec, TransE, and GraphSAGE pipeline, versioned `EmbeddingStore`, 4-tier unseen-skill fallbacks, feature fusion, and benchmark caveats.
+- [`docs/data_dictionary.md`](docs/data_dictionary.md): Schema documentation for all 8 relational/CSV tables, 4-D baseline features, 16-D bandit context, 64-D fused embedding features, and model manifests.
+- [`docs/audit_report.md`](docs/audit_report.md): Historical R&R methodological audit uncovering Phase 6 circularity and the fixed-seed simulation artifact.
+- [`docs/responsible_use_policy.md`](docs/responsible_use_policy.md): Ethical governance, Policy C & D explainability decomposition, demographic neutrality, and human managerial override guidelines.
+- [`docs/reproducibility_checklist.md`](docs/reproducibility_checklist.md): Deterministic seed specifications and CLI verification checklist across all 8 scripts and 25 automated tests.
+- [`docs/implementation_status.md`](docs/implementation_status.md): Phase-by-phase (Phases 1–17) implementation progress and artifact verification matrix.
+- [`docs/research_paper.md`](docs/research_paper.md): Original baseline draft academic paper artifact.
