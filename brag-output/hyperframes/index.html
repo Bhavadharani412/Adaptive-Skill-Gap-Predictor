@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>ASGP — Adaptive Skill Gap Predictor Launch Film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --bg-void: #070a12;
+        --bg-deep: #0a0e17;
+        --bg-surface: rgba(20, 28, 46, 0.78);
+        --border-subtle: rgba(255, 255, 255, 0.10);
+        --border-accent: rgba(99, 102, 241, 0.45);
+        --ink: #f8fafc;
+        --ink-soft: #cbd5e1;
+        --ink-muted: #94a3b8;
+        --indigo: #6366f1;
+        --blue: #3b82f6;
+        --cyan: #06b6d4;
+        --emerald: #10b981;
+        --amber: #f59e0b;
+        --rose: #f43f5e;
+        --grad-brand: linear-gradient(135deg, #818cf8 0%, #3b82f6 48%, #22d3ee 100%);
+        --grad-emerald: linear-gradient(135deg, #34d399 0%, #06b6d4 100%);
+        --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        --font-mono: 'JetBrains Mono', monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--bg-void);
+        color: var(--ink);
+        font-family: var(--font-display);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 35%, #111933 0%, #070a12 72%);
+      }
+
+      /* Shared clip frame */
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+
+      /* Persistent ambient grid & aurora layer */
+      #ambient-bg {
+        z-index: 1;
+        pointer-events: none;
+      }
+
+      .grid-overlay {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.9) 15%, transparent 80%);
+      }
+
+      .orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(110px);
+        opacity: 0.42;
+      }
+
+      .orb-indigo {
+        width: 780px;
+        height: 780px;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.8), transparent 70%);
+        top: -220px;
+        left: 160px;
+      }
+
+      .orb-cyan {
+        width: 680px;
+        height: 680px;
+        background: radial-gradient(circle, rgba(6, 182, 212, 0.65), transparent 70%);
+        bottom: -240px;
+        right: 120px;
+      }
+
+      .orb-emerald {
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(16, 185, 129, 0.45), transparent 70%);
+        top: 300px;
+        left: 720px;
+        opacity: 0;
+      }
+
+      /* Typography utilities */
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        border-radius: 9999px;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #c7d2fe;
+        background: rgba(99, 102, 241, 0.14);
+        border: 1px solid rgba(129, 140, 248, 0.38);
+      }
+
+      .eyebrow-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #22d3ee;
+        box-shadow: 0 0 12px #22d3ee;
+      }
+
+      .grad-text {
+        background: var(--grad-brand);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .emerald-text {
+        background: var(--grad-emerald);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* ================= ACT 1: OPENING (0 - 4s) ================= */
+      #act-opening {
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      #kg-constellation {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+        opacity: 0.42;
+      }
+
+      .opening-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+        max-width: 1520px;
+      }
+
+      #hero-title {
+        font-size: 112px;
+        font-weight: 800;
+        line-height: 1.04;
+        letter-spacing: -0.04em;
+        color: #ffffff;
+      }
+
+      #hero-sub {
+        font-size: 34px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        letter-spacing: -0.01em;
+      }
+
+      /* ================= ACT 2: THE PROBLEM (4 - 8s) ================= */
+      #act-problem {
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 140px;
+        gap: 44px;
+      }
+
+      .problem-header {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .problem-eyebrow {
+        color: #fda4af;
+        background: rgba(244, 63, 94, 0.12);
+        border-color: rgba(244, 63, 94, 0.35);
+      }
+
+      .problem-eyebrow .eyebrow-dot {
+        background: #fb7185;
+        box-shadow: 0 0 12px #fb7185;
+      }
+
+      .scene-h2 {
+        font-size: 82px;
+        font-weight: 800;
+        line-height: 1.06;
+        letter-spacing: -0.035em;
+      }
+
+      .problem-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+        width: 100%;
+      }
+
+      .problem-card {
+        background: rgba(15, 23, 42, 0.78);
+        border: 1px solid rgba(248, 113, 113, 0.24);
+        border-radius: 22px;
+        padding: 36px 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+      }
+
+      .problem-tag {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 600;
+        color: #fda4af;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .problem-card h3 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #f8fafc;
+        letter-spacing: -0.02em;
+      }
+
+      .problem-card p {
+        font-size: 22px;
+        line-height: 1.45;
+        color: var(--ink-muted);
+      }
+
+      .problem-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 36px;
+        border-radius: 18px;
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .problem-quote {
+        font-size: 30px;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+
+      .problem-stat {
+        font-family: var(--font-mono);
+        font-size: 26px;
+        font-weight: 700;
+        color: #fbbf24;
+      }
+
+      /* ================= ACT 3: THE SOLUTION (8 - 14s) ================= */
+      #act-solution {
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 0 120px;
+        gap: 38px;
+        perspective: 1600px;
+      }
+
+      .solution-header {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .pillars-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        transform-style: preserve-3d;
+      }
+
+      .pillar-card {
+        position: relative;
+        background: linear-gradient(160deg, rgba(24, 34, 58, 0.90) 0%, rgba(12, 18, 32, 0.92) 100%);
+        border: 1px solid rgba(129, 140, 248, 0.28);
+        border-radius: 24px;
+        padding: 36px 34px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+      }
+
+      .pillar-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--grad-brand);
+      }
+
+      .pillar-card.emerald-top::before {
+        background: var(--grad-emerald);
+      }
+
+      .pillar-num {
+        font-family: var(--font-mono);
+        font-size: 16px;
+        font-weight: 700;
+        color: #818cf8;
+        letter-spacing: 0.12em;
+      }
+
+      .pillar-card h3 {
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+      }
+
+      .pillar-metric {
+        font-family: var(--font-mono);
+        font-size: 46px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-top: 4px;
+      }
+
+      .pillar-desc {
+        font-size: 21px;
+        line-height: 1.45;
+        color: var(--ink-soft);
+      }
+
+      .benchmark-ribbon {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 26px 42px;
+        border-radius: 20px;
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.16), rgba(16, 185, 129, 0.16));
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      .ribbon-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .ribbon-label {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        letter-spacing: 0.10em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+      }
+
+      .ribbon-val {
+        font-family: var(--font-mono);
+        font-size: 30px;
+        font-weight: 700;
+        color: #ffffff;
+      }
+
+      /* ================= ACT 4: PRODUCT SHOWCASE (14 - 22s) ================= */
+      #act-showcase {
+        z-index: 40;
+        perspective: 1800px;
+      }
+
+      .showcase-slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 46px 96px 54px;
+        gap: 26px;
+      }
+
+      .showcase-topbar {
+        width: 100%;
+        max-width: 1620px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .showcase-title {
+        font-size: 40px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        color: #ffffff;
+      }
+
+      .showcase-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 24px;
+        border-radius: 9999px;
+        font-family: var(--font-mono);
+        font-size: 19px;
+        font-weight: 600;
+        color: #6ee7b7;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(52, 211, 153, 0.42);
+      }
+
+      .device-frame {
+        position: relative;
+        width: 1520px;
+        height: 855px;
+        border-radius: 22px;
+        background: #0c1220;
+        border: 1.5px solid rgba(129, 140, 248, 0.42);
+        box-shadow:
+          0 45px 90px rgba(0, 0, 0, 0.72),
+          0 0 80px rgba(99, 102, 241, 0.22);
+        overflow: hidden;
+        transform-style: preserve-3d;
+      }
+
+      .browser-chrome {
+        height: 44px;
+        padding: 0 20px;
+        background: #111827;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+      .dot-r { background: #ef4444; }
+      .dot-y { background: #f59e0b; }
+      .dot-g { background: #10b981; }
+
+      .url-pill {
+        margin-left: 18px;
+        padding: 5px 18px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.06);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--ink-muted);
+      }
+
+      .screen-viewport {
+        width: 100%;
+        height: calc(100% - 44px);
+        overflow: hidden;
+        position: relative;
+      }
+
+      .screen-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top center;
+        display: block;
+      }
+
+      /* ================= ACT 5: CLOSING FINALE (22 - 28s) ================= */
+      #act-closing {
+        z-index: 50;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 30px;
+      }
+
+      .closing-halo {
+        position: absolute;
+        width: 960px;
+        height: 960px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(99, 102, 241, 0.32) 0%, rgba(6, 182, 212, 0.16) 45%, transparent 72%);
+        filter: blur(40px);
+        pointer-events: none;
+      }
+
+      #closing-headline {
+        position: relative;
+        font-size: 124px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1.02;
+        color: #ffffff;
+      }
+
+      .brand-lockup {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+        padding: 16px 36px;
+        border-radius: 9999px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(129, 140, 248, 0.45);
+        box-shadow: 0 0 40px rgba(99, 102, 241, 0.25);
+      }
+
+      .brand-name {
+        font-size: 36px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-sep {
+        width: 2px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .brand-full {
+        font-size: 26px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+
+      .stack-row {
+        position: relative;
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+      }
+
+      .stack-pill {
+        padding: 10px 22px;
+        border-radius: 12px;
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 600;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      #closing-tagline {
+        position: relative;
+        font-size: 28px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="28"
+      data-width="1920"
+      data-height="1080"
+    >
+      <!-- Master synchronized stereo soundtrack & SFX -->
+      <audio
+        id="bgm"
+        src="assets/soundtrack.wav"
+        data-start="0"
+        data-duration="28"
+        data-track-index="6"
+        data-volume="0.95"
+        data-fade-in="0.2"
+        data-fade-out="1.6"
+      ></audio>
+
+      <!-- Persistent Ambient Stage -->
+      <div id="ambient-bg" class="clip" data-start="0" data-duration="28" data-track-index="0">
+        <div class="grid-overlay"></div>
+        <div class="orb orb-indigo" id="orb-1"></div>
+        <div class="orb orb-cyan" id="orb-2"></div>
+        <div class="orb orb-emerald" id="orb-3"></div>
+      </div>
+
+      <!-- ACT 1: OPENING HOOK (0.0s - 4.0s) -->
+      <section id="act-opening" class="clip" data-start="0" data-duration="4.2" data-track-index="1">
+        <svg id="kg-constellation" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g stroke="#6366f1" stroke-opacity="0.45" stroke-width="2">
+            <line class="kg-edge" x1="260" y1="260" x2="540" y2="180" />
+            <line class="kg-edge" x1="540" y1="180" x2="960" y2="260" />
+            <line class="kg-edge" x1="960" y1="260" x2="1380" y2="190" />
+            <line class="kg-edge" x1="1380" y1="190" x2="1680" y2="300" />
+            <line class="kg-edge" x1="260" y1="260" x2="410" y2="760" />
+            <line class="kg-edge" x1="410" y1="760" x2="960" y2="850" />
+            <line class="kg-edge" x1="960" y1="850" x2="1520" y2="780" />
+            <line class="kg-edge" x1="1520" y1="780" x2="1680" y2="300" />
+            <line class="kg-edge" x1="540" y1="180" x2="410" y2="760" stroke="#22d3ee" />
+            <line class="kg-edge" x1="1380" y1="190" x2="1520" y2="780" stroke="#22d3ee" />
+          </g>
+          <g>
+            <circle class="kg-node" cx="260" cy="260" r="10" fill="#818cf8" />
+            <circle class="kg-node" cx="540" cy="180" r="12" fill="#22d3ee" />
+            <circle class="kg-node" cx="960" cy="260" r="9" fill="#6366f1" />
+            <circle class="kg-node" cx="1380" cy="190" r="12" fill="#22d3ee" />
+            <circle class="kg-node" cx="1680" cy="300" r="10" fill="#818cf8" />
+            <circle class="kg-node" cx="410" cy="760" r="11" fill="#34d399" />
+            <circle class="kg-node" cx="960" cy="850" r="9" fill="#818cf8" />
+            <circle class="kg-node" cx="1520" cy="780" r="11" fill="#34d399" />
+          </g>
+        </svg>
+
+        <div class="opening-content">
+          <div id="open-eyebrow" class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>Introducing ASGP</span>
+          </div>
+          <h1 id="hero-title">
+            Adaptive <span class="grad-text">Skill Gap</span> Predictor
+          </h1>
+          <p id="hero-sub">Knowledge-Graph &amp; Contextual Bandit Intelligence for Employee Onboarding</p>
+        </div>
+      </section>
+
+      <!-- ACT 2: THE PROBLEM (4.0s - 8.0s) -->
+      <section id="act-problem" class="clip" data-start="3.9" data-duration="4.3" data-track-index="2">
+        <div class="problem-header">
+          <div id="prob-eyebrow" class="eyebrow problem-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>The Onboarding Bottleneck</span>
+          </div>
+          <h2 id="prob-title" class="scene-h2">
+            Static training catalogs <span style="color: #fda4af;">waste weeks.</span>
+          </h2>
+        </div>
+
+        <div class="problem-grid">
+          <div class="problem-card" id="pcard-1">
+            <span class="problem-tag">01 / Rigid Sequencing</span>
+            <h3>Same Checklist for Everyone</h3>
+            <p>Static LMS catalogs ignore prior partial mastery, course duration, and individual learning speed.</p>
+          </div>
+          <div class="problem-card" id="pcard-2">
+            <span class="problem-tag">02 / Isolated Checkboxes</span>
+            <h3>Blind to Skill Transfer</h3>
+            <p>Binary gaps treat React and Python engineers identically when learning Next.js.</p>
+          </div>
+          <div class="problem-card" id="pcard-3">
+            <span class="problem-tag">03 / Frozen Heuristics</span>
+            <h3>Zero Learning From Feedback</h3>
+            <p>Hardcoded rules never adapt when employees struggle with complex modules.</p>
+          </div>
+        </div>
+
+        <div class="problem-footer" id="prob-footer">
+          <div class="problem-quote">Every new hire brings a different skill graph.</div>
+          <div class="problem-stat">136.9 hrs Random · 118.8 hrs Static</div>
+        </div>
+      </section>
+
+      <!-- ACT 3: THE SOLUTION (8.0s - 14.0s) -->
+      <section id="act-solution" class="clip" data-start="7.9" data-duration="6.3" data-track-index="3">
+        <div class="solution-header">
+          <div id="sol-eyebrow" class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>The ASGP Architecture</span>
+          </div>
+          <h2 id="sol-title" class="scene-h2">
+            Graph Intelligence meets <span class="grad-text">Online Learning.</span>
+          </h2>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card" id="pillar-1">
+            <span class="pillar-num">01 · REPRESENTATION</span>
+            <h3>GraphSAGE Embeddings</h3>
+            <div class="pillar-metric grad-text">0.821 AUC</div>
+            <p class="pillar-desc">Learns 16-D skill &amp; role vectors across 260 nodes to capture latent cross-domain transferability.</p>
+          </div>
+
+          <div class="pillar-card" id="pillar-2">
+            <span class="pillar-num">02 · PERSONALIZATION</span>
+            <h3>LinUCB Contextual Bandits</h3>
+            <div class="pillar-metric grad-text">0.46 ms</div>
+            <p class="pillar-desc">Optimizes readiness gain per learning hour with Sherman-Morrison online updates &amp; policy versioning.</p>
+          </div>
+
+          <div class="pillar-card emerald-top" id="pillar-3">
+            <span class="pillar-num" style="color: #34d399;">03 · PROVEN IMPACT</span>
+            <h3>Faster Role Readiness</h3>
+            <div class="pillar-metric emerald-text">-13.4 hrs</div>
+            <p class="pillar-desc">Reaches 80% readiness in 6.62 steps with 94.4% module completion rate (p &lt; 0.001 vs. static).</p>
+          </div>
+        </div>
+
+        <div class="benchmark-ribbon" id="sol-ribbon">
+          <div class="ribbon-item">
+            <span class="ribbon-label">Mean Steps to 80% Readiness</span>
+            <span class="ribbon-val">6.93 Static → <span style="color: #6ee7b7;">6.62 LinUCB</span></span>
+          </div>
+          <div class="ribbon-item">
+            <span class="ribbon-label">Training Hours per Employee</span>
+            <span class="ribbon-val">118.8 hrs → <span style="color: #6ee7b7;">105.4 hrs</span></span>
+          </div>
+          <div class="ribbon-item">
+            <span class="ribbon-label">Module Completion Rate</span>
+            <span class="ribbon-val">88.0% → <span style="color: #6ee7b7;">94.4%</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 4: REAL PRODUCT SHOWCASE (14.0s - 22.0s) -->
+      <section id="act-showcase" class="clip" data-start="13.9" data-duration="8.3" data-track-index="4">
+        <!-- Slide 1: Live Policy D Recommendations (14.0 - 16.6s) -->
+        <div class="showcase-slide" id="slide-1">
+          <div class="showcase-topbar">
+            <div class="showcase-title">Live Explainable Bandit Recommendations</div>
+            <div class="showcase-pill">Policy D · LinUCB · Versioned Audit Trail</div>
+          </div>
+          <div class="device-frame" id="frame-1">
+            <div class="browser-chrome">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="url-pill">localhost:5173/recommendations · Policy D (LinUCB)</span>
+            </div>
+            <div class="screen-viewport">
+              <img id="img-1" class="screen-img" src="assets/screens/screen_recommendations.png" alt="ASGP Recommendations Screen" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: Live Policy Simulator Journey (16.6 - 19.3s) -->
+        <div class="showcase-slide" id="slide-2">
+          <div class="showcase-topbar">
+            <div class="showcase-title">Real-Time Onboarding Episode Simulator</div>
+            <div class="showcase-pill">60.4% → 82.3% Readiness in 4 Steps</div>
+          </div>
+          <div class="device-frame" id="frame-2">
+            <div class="browser-chrome">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="url-pill">localhost:5173/simulator · Contextual Bandit Episode</span>
+            </div>
+            <div class="screen-viewport">
+              <img id="img-2" class="screen-img" src="assets/screens/screen_simulator.png" alt="ASGP Simulator Screen" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 3: Statistical Benchmark & Wilcoxon Tests (19.3 - 22.0s) -->
+        <div class="showcase-slide" id="slide-3">
+          <div class="showcase-topbar">
+            <div class="showcase-title">Reproducible Cohort Benchmarks &amp; Statistics</div>
+            <div class="showcase-pill">Paired Wilcoxon p &lt; 0.001 · Cohen's d = 0.78</div>
+          </div>
+          <div class="device-frame" id="frame-3">
+            <div class="browser-chrome">
+              <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+              <span class="url-pill">localhost:5173/experiments · Matched Cohort Evaluation</span>
+            </div>
+            <div class="screen-viewport">
+              <img id="img-3" class="screen-img" src="assets/screens/screen_experiments.png" alt="ASGP Experiments Screen" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACT 5: CLOSING FINALE (22.0s - 28.0s) -->
+      <section id="act-closing" class="clip" data-start="21.9" data-duration="6.1" data-track-index="5">
+        <div class="closing-halo" id="closing-halo"></div>
+        <h2 id="closing-headline">
+          Faster to <span class="grad-text">Ready.</span>
+        </h2>
+        <div class="brand-lockup" id="brand-lockup">
+          <span class="brand-name grad-text">⚡ ASGP</span>
+          <span class="brand-sep"></span>
+          <span class="brand-full">Adaptive Skill Gap Predictor</span>
+        </div>
+        <div class="stack-row" id="stack-row">
+          <span class="stack-pill">FastAPI</span>
+          <span class="stack-pill">PyTorch GraphSAGE</span>
+          <span class="stack-pill">LinUCB Bandits</span>
+          <span class="stack-pill">LightGBM &amp; XGBoost</span>
+          <span class="stack-pill">React + TypeScript</span>
+        </div>
+        <p id="closing-tagline">Personalize every learning path. Open-source &amp; reproducible.</p>
+      </section>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+
+      // Ambient aurora subtle breathing motion across full 28s
+      tl.to("#orb-1", { x: 140, y: 90, scale: 1.15, duration: 14, ease: "sine.inOut" }, 0)
+        .to("#orb-1", { x: -40, y: 20, scale: 1.0, duration: 14, ease: "sine.inOut" }, 14)
+        .to("#orb-2", { x: -130, y: -80, scale: 1.12, duration: 14, ease: "sine.inOut" }, 0)
+        .to("#orb-2", { x: 30, y: -10, scale: 1.0, duration: 14, ease: "sine.inOut" }, 14)
+        .to("#orb-3", { opacity: 0.32, scale: 1.2, duration: 4, ease: "sine.inOut" }, 8)
+        .to("#orb-3", { opacity: 0.12, duration: 6, ease: "sine.inOut" }, 16)
+        .to("#orb-3", { opacity: 0.35, duration: 4, ease: "sine.inOut" }, 22);
+
+      // ================= ACT 1: OPENING (0.0s - 4.0s) =================
+      tl.fromTo(
+        ".kg-edge",
+        { strokeDasharray: 900, strokeDashoffset: 900, opacity: 0 },
+        { strokeDashoffset: 0, opacity: 0.7, duration: 1.8, stagger: 0.06, ease: "power2.out" },
+        0.0
+      )
+        .fromTo(
+          ".kg-node",
+          { scale: 0, transformOrigin: "center center", opacity: 0 },
+          { scale: 1, opacity: 0.95, duration: 0.6, stagger: 0.05, ease: "back.out(1.7)" },
+          0.2
+        )
+        .fromTo(
+          "#open-eyebrow",
+          { opacity: 0, y: 22 },
+          { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" },
+          0.35
+        )
+        .fromTo(
+          "#hero-title",
+          { opacity: 0, y: 42, scale: 0.96, filter: "blur(10px)" },
+          { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 0.95, ease: "power4.out" },
+          0.65
+        )
+        .fromTo(
+          "#hero-sub",
+          { opacity: 0, y: 24 },
+          { opacity: 1, y: 0, duration: 0.75, ease: "power3.out" },
+          1.25
+        )
+        // Exit Act 1 smoothly at 3.65s
+        .to("#act-opening", { opacity: 0, scale: 1.04, duration: 0.45, ease: "power2.in" }, 3.65);
+
+      // ================= ACT 2: THE PROBLEM (4.0s - 8.0s) =================
+      tl.set("#act-problem", { opacity: 1 }, 3.95)
+        .fromTo("#prob-eyebrow", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 4.0)
+        .fromTo(
+          "#prob-title",
+          { opacity: 0, y: 34, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.65, ease: "power3.out" },
+          4.15
+        )
+        .fromTo(
+          ["#pcard-1", "#pcard-2", "#pcard-3"],
+          { opacity: 0, y: 48, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.65, stagger: 0.16, ease: "power3.out" },
+          4.65
+        )
+        .fromTo("#prob-footer", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.6, ease: "power3.out" }, 5.75)
+        .to("#act-problem", { opacity: 0, y: -24, duration: 0.4, ease: "power2.in" }, 7.65);
+
+      // ================= ACT 3: THE SOLUTION (8.0s - 14.0s) =================
+      tl.set("#act-solution", { opacity: 1 }, 7.95)
+        .fromTo("#sol-eyebrow", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 8.0)
+        .fromTo(
+          "#sol-title",
+          { opacity: 0, y: 36, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power4.out" },
+          8.12
+        )
+        .fromTo(
+          "#pillar-1",
+          { opacity: 0, y: 55, rotateY: 12, scale: 0.94 },
+          { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 0.75, ease: "power3.out" },
+          8.6
+        )
+        .fromTo(
+          "#pillar-2",
+          { opacity: 0, y: 55, rotateY: 6, scale: 0.94 },
+          { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 0.75, ease: "power3.out" },
+          9.4
+        )
+        .fromTo(
+          "#pillar-3",
+          { opacity: 0, y: 55, rotateY: -12, scale: 0.94 },
+          { opacity: 1, y: 0, rotateY: 0, scale: 1, duration: 0.75, ease: "power3.out" },
+          10.2
+        )
+        .fromTo(
+          "#sol-ribbon",
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
+          11.2
+        )
+        .to("#act-solution", { opacity: 0, scale: 0.97, duration: 0.4, ease: "power2.in" }, 13.65);
+
+      // ================= ACT 4: REAL PRODUCT SHOWCASE (14.0s - 22.0s) =================
+      tl.set(["#slide-1", "#slide-2", "#slide-3"], { opacity: 0 }, 13.9);
+
+      // Slide 1 (14.0 - 16.6s)
+      tl.fromTo(
+        "#slide-1",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        14.0
+      )
+        .fromTo(
+          "#frame-1",
+          { y: 50, rotateX: 8, rotateY: -5, scale: 0.93 },
+          { y: 0, rotateX: 1.5, rotateY: 0.5, scale: 1.0, duration: 2.35, ease: "power2.out" },
+          14.0
+        )
+        .fromTo("#img-1", { scale: 1.0 }, { scale: 1.045, duration: 2.4, ease: "none" }, 14.0)
+        .to("#slide-1", { opacity: 0, scale: 0.97, duration: 0.35, ease: "power2.in" }, 16.3);
+
+      // Slide 2 (16.6 - 19.3s)
+      tl.fromTo(
+        "#slide-2",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        16.6
+      )
+        .fromTo(
+          "#frame-2",
+          { y: 50, rotateX: 7, rotateY: 5, scale: 0.93 },
+          { y: 0, rotateX: 1.5, rotateY: -0.5, scale: 1.0, duration: 2.45, ease: "power2.out" },
+          16.6
+        )
+        .fromTo("#img-2", { scale: 1.0 }, { scale: 1.045, duration: 2.5, ease: "none" }, 16.6)
+        .to("#slide-2", { opacity: 0, scale: 0.97, duration: 0.35, ease: "power2.in" }, 19.0);
+
+      // Slide 3 (19.3 - 22.0s)
+      tl.fromTo(
+        "#slide-3",
+        { opacity: 0 },
+        { opacity: 1, duration: 0.45, ease: "power2.out" },
+        19.3
+      )
+        .fromTo(
+          "#frame-3",
+          { y: 50, rotateX: 7, rotateY: -4, scale: 0.93 },
+          { y: 0, rotateX: 1.0, rotateY: 0, scale: 1.0, duration: 2.45, ease: "power2.out" },
+          19.3
+        )
+        .fromTo("#img-3", { scale: 1.0 }, { scale: 1.045, duration: 2.5, ease: "none" }, 19.3)
+        .to("#slide-3", { opacity: 0, scale: 0.97, duration: 0.4, ease: "power2.in" }, 21.65);
+
+      // ================= ACT 5: CLOSING FINALE (22.0s - 28.0s) =================
+      tl.set("#act-closing", { opacity: 1 }, 21.95)
+        .fromTo(
+          "#closing-halo",
+          { opacity: 0, scale: 0.7 },
+          { opacity: 1, scale: 1.08, duration: 2.2, ease: "power2.out" },
+          22.0
+        )
+        .fromTo(
+          "#closing-headline",
+          { opacity: 0, y: 46, scale: 0.94, filter: "blur(12px)" },
+          { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.0, ease: "power4.out" },
+          22.15
+        )
+        .fromTo(
+          "#brand-lockup",
+          { opacity: 0, y: 30, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out" },
+          23.0
+        )
+        .fromTo(
+          ".stack-pill",
+          { opacity: 0, y: 20 },
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: "power3.out" },
+          23.6
+        )
+        .fromTo(
+          "#closing-tagline",
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" },
+          24.3
+        )
+        // Subtle elegant fade out in the last 0.9s
+        .to("#act-closing", { opacity: 0, duration: 0.85, ease: "power2.inOut" }, 27.15);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

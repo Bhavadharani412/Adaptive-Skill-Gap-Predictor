@@ -1,0 +1,31 @@
+=== LAUNCH CAPTION (LinkedIn / Portfolio / Product Showcase) ===
+
+Introducing ASGP — Adaptive Skill Gap Predictor.
+
+Static employee onboarding wastes weeks. Traditional LMS catalogs hand every new hire the exact same checklist—ignoring what they already know, which adjacent skills transfer, and how fast they learn.
+
+We built ASGP to replace rigid training checklists with Graph Intelligence + Online Learning:
+
+- Knowledge Graph & GraphSAGE Embeddings (0.821 held-out link-prediction AUC across 260 occupation & skill nodes) to capture latent cross-domain transferability.
+- Contextual Bandits (Policy D: LinUCB & Linear Thompson Sampling) with Sherman-Morrison online updates, SHA-256 policy versioning, and 0.46 ms inference latency.
+- Proven Matched-Cohort Results (n = 100, 80% Role Readiness Target):
+  • 6.62 mean steps vs. 6.93 static baseline (Wilcoxon p = 9.70e-4)
+  • 105.4 hrs vs. 118.8 hrs — saving 13.4 training hours per hire (p = 3.32e-13, Cohen's d = 0.78)
+  • 94.4% module completion rate (up from 88.0%)
+- Full-stack open-source platform: FastAPI, PyTorch, LightGBM/XGBoost, SQLite, and React + TypeScript with human-in-the-loop managerial overrides.
+
+Faster to ready. Personalize every learning path.
+
+#MachineLearning #GraphNeuralNetworks #ContextualBandits #AI #FastAPI #React #OpenSource #EdTech
+
+=== SHORT CAPTION (X / Twitter / Demo Reel) ===
+
+Static onboarding wastes weeks. Meet ASGP — Adaptive Skill Gap Predictor.
+
+GraphSAGE embeddings (0.821 AUC) + LinUCB contextual bandits (0.46 ms latency) that adapt to every hire's skill graph:
+→ 6.62 steps to 80% role readiness
+→ 13.4 training hours saved per employee (p < 0.001)
+→ 94.4% module completion rate
+
+Full-stack open-source: FastAPI + PyTorch + LightGBM + React.
+Faster to ready. ⚡
