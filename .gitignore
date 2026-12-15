@@ -52,5 +52,6 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 .cache/
+.hyperframes/
 data/raw/*
 !data/raw/.gitkeep
